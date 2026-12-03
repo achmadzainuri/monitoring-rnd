@@ -1,5 +1,5 @@
 // =========================================================================
-// PUSAT KONFIGURASI APLIKASI R&D PROJECT MONITORING
+// PUSAT KONFIGURASI APLIKASI R&D PROJECT MONITORING (v8.1)
 // =========================================================================
 window.APP_CONFIG = {
   // 1. Koneksi Database Supabase
@@ -8,6 +8,7 @@ window.APP_CONFIG = {
 
   // 2. Pengaturan Umum & Peringatan Deadline
   APP_TITLE: 'R&D Project Monitoring',
+  SHORT_TITLE: 'R&D Monitoring',
   DEADLINE_WARNING_DAYS: 3,      // Peringatan kuning mulai H-3 sebelum jatuh tempo
   MAX_FEED_ITEMS: 100,           // Batas tampilan kartu log & project per halaman
   SESSION_STORAGE_KEY: 'rnd_supabase_session_v1'

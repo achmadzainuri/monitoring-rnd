@@ -1,8 +1,5 @@
 // =========================================================================
-// AUTHENTICATION, SUPABASE CLIENT, SESSION & PWA INSTALL (v8.0)
-// =========================================================================
-// =========================================================================
-// INISIALISASI DARI CONFIG.JS
+// AUTHENTICATION, SUPABASE CLIENT, SESSION & PWA INSTALL (v8.1)
 // =========================================================================
 const CFG = window.APP_CONFIG || {};
 const SUPABASE_URL = CFG.SUPABASE_URL;
@@ -54,6 +51,24 @@ async function triggerPwaInstall() {
   if (outcome === 'accepted') deferredInstallPrompt = null;
 }
 
+// =========================================================================
+// TOGGLE SHOW / HIDE PASSWORD (ICON MATA)
+// =========================================================================
+function togglePasswordVisibility(inputId, btnEl) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  if (btnEl) {
+    const eyeOpen = btnEl.querySelector('.eye-open');
+    const eyeOff = btnEl.querySelector('.eye-off');
+    if (eyeOpen && eyeOff) {
+      eyeOpen.classList.toggle('hidden', isPass);
+      eyeOff.classList.toggle('hidden', !isPass);
+    }
+  }
+}
+
 async function sha256Hex(plainText) {
   const msgBuffer = new TextEncoder().encode(String(plainText || '').trim());
   const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -64,7 +79,7 @@ async function sha256Hex(plainText) {
 // --- AUTH LOGIN ---
 async function handleLogin() {
   if (!db) {
-    return showNotif(false, 'Konfigurasi Kosong', 'Isi SUPABASE_URL dan SUPABASE_KEY terlebih dahulu pada file config.js atau Environment Variables Netlify.');
+    return showNotif(false, 'Konfigurasi Kosong', 'Isi SUPABASE_URL dan SUPABASE_KEY terlebih dahulu pada file config.js.');
   }
   const u = document.getElementById('login-user').value.trim().toLowerCase();
   const p = document.getElementById('login-pass').value.trim();
@@ -100,14 +115,14 @@ async function handleLogin() {
     showNotif(false, 'Koneksi Gagal', 'Tidak dapat terhubung ke server Supabase.');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Masuk';
+    btn.textContent = 'Masuk ke Aplikasi →';
   }
 }
 
 function logout() {
   localStorage.removeItem(SESSION_KEY);
   CURRENT_USER = null;
-  MON_FILTERS = { pics: [], statuses: [], bagians: [], kategoris: [], onlyKendala: false };
+  MON_FILTERS = { pics: [], statuses: [], bagians: [], divisis: [], onlyKendala: false };
   document.getElementById('app-screen').classList.add('hidden');
   document.getElementById('nav-admin').classList.add('hidden');
   document.getElementById('dnav-admin').classList.add('hidden');
@@ -144,4 +159,3 @@ function initApp() {
   switchTab('monitoring');
   refreshData();
 }
-

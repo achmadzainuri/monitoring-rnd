@@ -1,11 +1,13 @@
-const CACHE_NAME = 'rnd-monitor-pwa-v8.0';
+const CACHE_NAME = 'rnd-monitor-pwa-v8.1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './css/style.css',
   './css/animations.css',
+  './js/config.js',
   './js/auth.js',
+  './js/reports.js',
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-180.png',

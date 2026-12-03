@@ -47,7 +47,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: LOGIN (UNIFIED FULL-CANVAS R&D IMPROVEMENT - GLASSMORPHISM v8.0) -->
+  <!-- SCREEN 1: LOGIN (UNIFIED FULL-CANVAS R&D IMPROVEMENT - GLASSMORPHISM v8.1) -->
   <div id="login-screen">
     <div class="login-glow-1"></div>
     <div class="login-glow-2"></div>
@@ -120,7 +120,7 @@
         <img src="./icons/icon.svg" alt="R&D Logo" style="width:44px; height:44px; border-radius:11px; box-shadow:0 6px 16px rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.2);">
         <div>
           <h2 id="login-app-title" style="margin:0; font-size:19px; line-height:1.2;">R&D Project Monitoring</h2>
-          <p class="login-subtitle" style="margin:3px 0 0 0; font-size:12px;">Kolaborasi Trial, Progres & Evaluasi Tim</p>
+          <p class="login-subtitle" style="margin:3px 0 0 0; font-size:12px;">New Product Development &amp; Technical Service</p>
         </div>
       </div>
 
@@ -132,7 +132,13 @@
       </div>
       <div class="form-group login-stagger-4">
         <label>Password</label>
-        <input type="password" id="login-pass" placeholder="Masukkan password" onkeyup="if(event.key==='Enter') handleLogin()">
+        <div class="password-wrap">
+          <input type="password" id="login-pass" placeholder="Masukkan password" onkeyup="if(event.key==='Enter') handleLogin()">
+          <button type="button" class="pass-eye-btn" onclick="togglePasswordVisibility('login-pass', this)" title="Lihat / Sembunyikan Password" aria-label="Toggle Password">
+            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
       </div>
       <button class="btn-login-glass login-stagger-5" id="btn-login" onclick="handleLogin()">Masuk ke Aplikasi →</button>
 
@@ -209,7 +215,7 @@
           <div class="card-title" style="margin-bottom:8px;">
             <div>
               <span>📊 Dashboard Operasional Harian</span>
-              <div style="font-size:11px; font-weight:500; color:var(--muted);">Kontrol real-time • Klik kartu radar, KPI, atau batang grafik untuk melihat daftar project</div>
+              <div style="font-size:11px; font-weight:500; color:var(--muted);">Kontrol real-time NPD &amp; Technical Service • Klik kartu radar, KPI, atau batang grafik untuk melihat daftar</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <button class="btn-outline" style="font-size:11px; font-weight:700; color:#b91c1c; border-color:#fca5a5; background:#fef2f2;" onclick="exportMonitoringDeadlinePdf('DOWNLOAD')" title="Download Rangkuman Deadline PDF">📄 Download PDF</button>
@@ -218,14 +224,23 @@
             </div>
           </div>
           <div class="filter-bar">
+            <button class="chip-btn" id="btn-toggle-f-divisi" onclick="toggleFilterPanel('panel-f-divisi')">🏷️ Divisi (NPD / TS)</button>
             <button class="chip-btn" id="btn-toggle-f-pic" onclick="toggleFilterPanel('panel-f-pic')">👤 Filter PIC</button>
             <button class="chip-btn" id="btn-toggle-f-status" onclick="toggleFilterPanel('panel-f-status')">📌 Filter Status</button>
             <button class="chip-btn" id="btn-toggle-f-bagian" onclick="toggleFilterPanel('panel-f-bagian')">🏭 Filter Bagian</button>
-            <button class="chip-btn" id="btn-toggle-f-kat" onclick="toggleFilterPanel('panel-f-kat')">📂 Kategori</button>
             <button class="chip-btn" id="btn-toggle-f-kendala" onclick="toggleKendalaFilter()">⚠️ Ada Kendala</button>
           </div>
 
           <div id="active-filter-pills" class="active-pills-bar hidden"></div>
+
+          <div id="panel-f-divisi" class="multi-panel">
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button class="chip-btn" onclick="setDivisiFilterMode('ALL')">Semua Divisi</button>
+              <button class="chip-btn" onclick="setDivisiFilterMode('NPD')">Khusus NPD</button>
+              <button class="chip-btn" onclick="setDivisiFilterMode('TS')">Khusus TS</button>
+            </div>
+            <div id="multi-divisi-list" class="multi-grid"></div>
+          </div>
 
           <div id="panel-f-pic" class="multi-panel">
             <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -241,10 +256,6 @@
 
           <div id="panel-f-bagian" class="multi-panel">
             <div id="multi-bagian-list" class="multi-grid"></div>
-          </div>
-
-          <div id="panel-f-kat" class="multi-panel">
-            <div id="multi-kat-list" class="multi-grid"></div>
           </div>
         </div>
 
@@ -278,7 +289,7 @@
           <div class="kpi-box clickable" style="border-left-color:#1e3a8a;" onclick="openDashboardKpiDrilldown('TOTAL')">
             <div class="kpi-label">Total Project</div>
             <div class="kpi-val" id="kpi-total">0</div>
-            <div class="kpi-hint">Klik lihat daftar →</div>
+            <div class="kpi-hint" id="kpi-div-sub">NPD: 0 • TS: 0</div>
           </div>
           <div class="kpi-box clickable" style="border-left-color:#2563eb;" onclick="openDashboardKpiDrilldown('PROGRESS')">
             <div class="kpi-label">On Progress</div>
@@ -343,6 +354,11 @@
           </div>
           <div class="tl-toolbar">
             <input type="text" id="tl-search-text" placeholder="🔍 Cari kode, judul, no. referensi, atau PIC di timeline..." oninput="renderGanttTimeline()" style="padding:7px 11px; font-size:13px;">
+            <select id="tl-filter-divisi" style="padding:7px 10px; font-size:12px;" onchange="renderGanttTimeline()">
+              <option value="">Semua Divisi</option>
+              <option value="NPD">NPD</option>
+              <option value="TS">Technical Service (TS)</option>
+            </select>
             <select id="tl-filter-status" style="padding:7px 10px; font-size:12px;" onchange="renderGanttTimeline()">
               <option value="ACTIVE">Project Aktif Saja</option>
               <option value="ALL">Semua Project</option>
@@ -374,7 +390,7 @@
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn-outline" style="color:#15803d; border-color:#86efac; font-weight:700;" onclick="shareReportToWhatsApp()">📤 Salin WA</button>
-              <button class="btn-sm btn-primary" onclick="window.print()">🖨️ Cetak / PDF</button>
+              <button class="btn-sm btn-primary" onclick="openCustomPdfReportModal()">📄 Laporan PDF (NPD / TS)</button>
             </div>
           </div>
           <div class="filter-bar" style="margin-bottom:8px;">
@@ -395,9 +411,11 @@
           </div>
           <div class="row-2">
             <div class="form-group" style="margin-bottom:0;">
-              <label>Filter Kategori</label>
-              <select id="rep-filter-kat" onchange="renderEvaluationReport()">
-                <option value="">Semua Kategori</option>
+              <label>Filter Divisi</label>
+              <select id="rep-filter-div" onchange="renderEvaluationReport()">
+                <option value="">Semua Divisi (NPD &amp; TS)</option>
+                <option value="NPD">New Product Development (NPD)</option>
+                <option value="TS">Technical Service (TS)</option>
               </select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
@@ -435,6 +453,15 @@
             <div class="kpi-sub">Selesai ≤ Target Final</div>
             <div class="kpi-hint">Klik tepat waktu vs telat →</div>
           </div>
+        </div>
+
+        <!-- REKAP PERFORMA PER PIC (STATUS PROGRESS & DIVISI) -->
+        <div class="card">
+          <div class="card-title">
+            <span>👥 Rekap Kinerja &amp; Status Progress per PIC</span>
+            <span style="font-size:10px; color:var(--muted); font-weight:500;">Klik baris PIC untuk daftar project</span>
+          </div>
+          <div id="rep-pic-summary" style="overflow-x:auto;"></div>
         </div>
 
         <!-- 2 GRAFIK EVALUASI INTERAKTIF -->
@@ -489,11 +516,16 @@
         <button class="fab" onclick="openModal('modal-input-log')" title="Tambah Log">+</button>
       </div>
 
-      <!-- TAB 5: PROJECT -->
+      <!-- TAB 5: PROJECT (TERPISAH NPD & TECHNICAL SERVICE) -->
       <div id="tab-project" class="hidden">
         <div class="card" style="padding:12px;">
+          <div class="filter-bar" style="margin-bottom:8px;">
+            <button class="chip-btn active" id="chip-div-all" onclick="setProjectDivFilter('')">📁 Semua Divisi</button>
+            <button class="chip-btn" id="chip-div-npd" onclick="setProjectDivFilter('NPD')">🧪 New Product Development (NPD)</button>
+            <button class="chip-btn" id="chip-div-ts" onclick="setProjectDivFilter('TS')">🔧 Technical Service (TS)</button>
+          </div>
           <div style="display:flex; gap:8px; margin-bottom:8px;">
-            <input type="text" id="proj-filter-text" placeholder="Cari project (kode, ref SK, SK hasil, judul, detail)..." oninput="renderProjectList()">
+            <input type="text" id="proj-filter-text" placeholder="Cari project (kode, dept, mesin, defect, judul, detail)..." oninput="renderProjectList()">
             <button class="btn-outline" style="white-space:nowrap; font-weight:700; color:#166534; border-color:#86efac; background:#f0fdf4;" onclick="exportProjectsToCsv()" title="Download rekap project ke file Excel/CSV">📥 Excel</button>
           </div>
           <div class="row-2" style="margin-bottom:8px;">
@@ -529,8 +561,8 @@
 
           <div class="card">
             <div>
-              <div class="card-title">📋 Data Master & Target Bagian</div>
-              <p style="font-size:12px; color:var(--muted); margin:0 0 12px 0;">Kelola Kategori, Bagian (+ Target Durasi Tahap), Hasil Evaluasi Akhir, Status, dan PIC.</p>
+              <div class="card-title">📋 Data Master &amp; Dept. TS</div>
+              <p style="font-size:12px; color:var(--muted); margin:0 0 12px 0;">Kelola Dept./Bagian TS, Posisi (+ Target Durasi Tahap), Hasil Evaluasi Akhir, Status, dan PIC.</p>
             </div>
             <div class="row-2">
               <button class="btn btn-outline" style="font-weight:700; border-color:var(--success); color:var(--success);" onclick="openListRefModal()">📋 List Master</button>
@@ -549,7 +581,6 @@
           </div>
         </div>
       </div>
-
 
     </div>
 
@@ -588,6 +619,37 @@
     </div>
   </div>
 
+  <!-- MODAL CETAK LAPORAN PDF KUSTOM (RINGKASAN DIVISI, HASIL TS, HASIL NPD) -->
+  <div id="modal-pdf-report" class="modal" style="z-index:116;" onclick="if(event.target===this) closeModal('modal-pdf-report')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📄 Buat Laporan PDF (NPD &amp; TS)</h3>
+        <button class="btn-outline" onclick="closeModal('modal-pdf-report')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Pilih Jenis Laporan PDF *</label>
+        <select id="pdf-rep-type">
+          <option value="SUMMARY_COMBINED">1A. Ringkasan per Divisi — Gabungan NPD &amp; TS (Terpisah per Halaman)</option>
+          <option value="SUMMARY_NPD">1B. Ringkasan per Divisi — Khusus NPD</option>
+          <option value="SUMMARY_TS">1C. Ringkasan per Divisi — Khusus Technical Service (TS)</option>
+          <option value="REPORT_TS">2. Laporan Hasil Pemantauan Technical Service (TS)</option>
+          <option value="REPORT_NPD">3. Laporan Hasil NPD (Parameter Baru yang Diciptakan)</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Dari Tanggal (Opsional)</label>
+          <input type="date" id="pdf-rep-start">
+        </div>
+        <div class="form-group">
+          <label>Sampai Tanggal (Opsional)</label>
+          <input type="date" id="pdf-rep-end">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateCustomPdfReport('DOWNLOAD')">📥 Download File PDF</button>
+    </div>
+  </div>
+
   <!-- MODAL PENGESAHAN FINAL DONE + KEPUTUSAN SK KPD -->
   <div id="modal-final-done" class="modal" style="z-index:116;" onclick="if(event.target===this) closeModal('modal-final-done')">
     <div class="modal-content">
@@ -610,6 +672,10 @@
         </div>
       </div>
       <div class="form-group">
+        <label id="fd-link-label">Link Parameter Baru / Hasil Pemantauan (Opsional)</label>
+        <input type="url" id="fd-link-hasil" placeholder="https://...">
+      </div>
+      <div class="form-group">
         <label>Catatan Evaluasi Akhir (Opsional)</label>
         <textarea id="fd-catatan" placeholder="Ringkasan hasil uji coba atau tindak lanjut produksi..."></textarea>
       </div>
@@ -617,7 +683,7 @@
     </div>
   </div>
 
-  <!-- MODAL AKUN: GANTI PASSWORD -->
+  <!-- MODAL AKUN: GANTI PASSWORD (DENGAN TOGGLE ICON MATA) -->
   <div id="modal-change-pass" class="modal" onclick="if(event.target===this) closeModal('modal-change-pass')">
     <div class="modal-content">
       <div class="modal-header">
@@ -626,15 +692,33 @@
       </div>
       <div class="form-group">
         <label>Password Lama *</label>
-        <input type="password" id="pass-old" placeholder="Masukkan password saat ini">
+        <div class="password-wrap">
+          <input type="password" id="pass-old" placeholder="Masukkan password saat ini">
+          <button type="button" class="pass-eye-btn dark" onclick="togglePasswordVisibility('pass-old', this)">
+            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
       </div>
       <div class="form-group">
         <label>Password Baru *</label>
-        <input type="password" id="pass-new" placeholder="Masukkan password baru">
+        <div class="password-wrap">
+          <input type="password" id="pass-new" placeholder="Masukkan password baru">
+          <button type="button" class="pass-eye-btn dark" onclick="togglePasswordVisibility('pass-new', this)">
+            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
       </div>
       <div class="form-group">
         <label>Konfirmasi Password Baru *</label>
-        <input type="password" id="pass-confirm" placeholder="Ulangi password baru">
+        <div class="password-wrap">
+          <input type="password" id="pass-confirm" placeholder="Ulangi password baru">
+          <button type="button" class="pass-eye-btn dark" onclick="togglePasswordVisibility('pass-confirm', this)">
+            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
       </div>
       <button class="btn btn-primary" id="btn-change-pass" onclick="handleChangePassword()">Simpan Password Baru</button>
     </div>
@@ -702,9 +786,9 @@
       <div class="form-group">
         <label>Pilih Kategori Master</label>
         <select id="adm-ref-selector" onchange="renderAdminRefList()">
-          <option value="bagian">Bagian / Unit (+ Target Durasi Tahap)</option>
+          <option value="dept_ts">Dept. / Bagian (Dropdown Divisi TS)</option>
+          <option value="bagian">Posisi Proses (+ Target Durasi Tahap)</option>
           <option value="hasilEvaluasi">Hasil Evaluasi Akhir</option>
-          <option value="kategori">Kategori Project</option>
           <option value="requestBy">Request By</option>
           <option value="jenisTrial">Jenis Trial</option>
           <option value="prioritas">Prioritas</option>
@@ -726,9 +810,9 @@
       <div class="form-group" id="ref-cat-wrapper">
         <label>Kategori Master *</label>
         <select id="ref-form-category" onchange="toggleRefSlaInput()">
-          <option value="bagian">Bagian / Unit</option>
+          <option value="dept_ts">Dept. / Bagian (Dropdown Divisi TS)</option>
+          <option value="bagian">Posisi Proses (+ Target Durasi Tahap)</option>
           <option value="hasilEvaluasi">Hasil Evaluasi Akhir</option>
-          <option value="kategori">Kategori Project</option>
           <option value="requestBy">Request By</option>
           <option value="jenisTrial">Jenis Trial</option>
           <option value="prioritas">Prioritas</option>
@@ -819,6 +903,11 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <label id="log-link-label">Update Link Parameter NPD / Hasil Pemantauan TS (Opsional)</label>
+        <input type="url" id="log-link-hasil" placeholder="https://... (boleh dikosongkan jika belum ada)">
+      </div>
+
       <button class="btn btn-primary" id="btn-submit-log" onclick="submitLog()">Simpan Log</button>
     </div>
   </div>
@@ -878,7 +967,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: TAMBAH PROJECT BARU -->
+  <!-- MODAL 3: TAMBAH PROJECT BARU (PEMISAHAN NPD VS TECHNICAL SERVICE - TANPA KATEGORI) -->
   <div id="modal-new-project" class="modal" style="z-index:112;" onclick="if(event.target===this) closeModal('modal-new-project')">
     <div class="modal-content">
       <div class="modal-header">
@@ -891,12 +980,15 @@
 
       <div class="row-2">
         <div class="form-group">
-          <label>Kategori Project *</label>
-          <select id="new-kategori"></select>
+          <label>Divisi *</label>
+          <select id="new-divisi" onchange="onNewDivisiChange()">
+            <option value="NPD">New Product Development (NPD)</option>
+            <option value="TS">Technical Service (TS)</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Kode (Kosong = Auto)</label>
-          <input type="text" id="new-kode" placeholder="Otomatis jika kosong">
+          <input type="text" id="new-kode" placeholder="Otomatis (NPD-... / TS-...)">
         </div>
       </div>
 
@@ -906,13 +998,59 @@
       </div>
 
       <div class="form-group">
-        <label>Judul Project *</label>
-        <input type="text" id="new-judul" placeholder="Nama singkat proyek...">
+        <label>Judul Project / Masalah *</label>
+        <input type="text" id="new-judul" placeholder="Nama singkat proyek atau masalah produksi...">
       </div>
 
       <div class="form-group">
-        <label>Keterangan Detail *</label>
-        <textarea id="new-detail" placeholder="Spesifikasi teknis, benang, mesin, dll..."></textarea>
+        <label>Keterangan Detail / Spesifikasi *</label>
+        <textarea id="new-detail" placeholder="Spesifikasi teknis, benang, konstruksi, atau kronologi temuan..."></textarea>
+      </div>
+
+      <!-- BOX KHUSUS NPD -->
+      <div id="new-npd-box" class="div-box div-box-npd">
+        <div style="font-size:12px; font-weight:800; color:#0369a1; margin-bottom:6px;">🧪 Parameter Hasil New Product Development (NPD)</div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Link Parameter / Standar Baru yang Diciptakan (Opsional)</label>
+          <input type="url" id="new-npd-link" placeholder="https://... (boleh dikosongkan dulu dan diisi setelah hasil selesai)">
+        </div>
+      </div>
+
+      <!-- BOX KHUSUS TECHNICAL SERVICE (TS) -->
+      <div id="new-ts-box" class="div-box div-box-ts hidden">
+        <div style="font-size:12px; font-weight:800; color:#b45309; margin-bottom:6px;">🔧 Detail Ketidaksesuaian Produksi (Technical Service)</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Dept. / Bagian *</label>
+            <select id="new-ts-dept"></select>
+          </div>
+          <div class="form-group">
+            <label>Jenis Mesin *</label>
+            <input type="text" id="new-ts-mesin" placeholder="Misal: Air Jet Loom / Ring Spinning">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Nomor Mesin *</label>
+            <input type="text" id="new-ts-nomesin" placeholder="Misal: AJL-05 / MC 12">
+          </div>
+          <div class="form-group">
+            <label>Jenis Ketidaksesuaian *</label>
+            <input type="text" id="new-ts-defect" placeholder="Misal: Neps tinggi / Putus pakan">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Referensi Standar / Ketentuan NPD</label>
+          <input type="text" id="new-ts-refstd" placeholder="Nomor SK / Standar konstruksi NPD acuan">
+        </div>
+        <div class="form-group">
+          <label>Tindakan Korektif &amp; Pencegahan (CAPA)</label>
+          <textarea id="new-ts-capa" placeholder="Langkah perbaikan parameter mesin/bahan di produksi..."></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Link Hasil Pemantauan TS (Opsional)</label>
+          <input type="url" id="new-ts-link" placeholder="https://... (link dokumen/sheet hasil pemantauan TS)">
+        </div>
       </div>
 
       <div class="row-2">
@@ -977,11 +1115,13 @@
         <div style="font-weight:700; font-size:15px; margin-bottom:4px;" id="det-judul"></div>
         <div style="color:#334155; margin-bottom:8px;" id="det-detail"></div>
         <div style="background:#f8fafc; padding:10px; border-radius:8px; font-size:12px; line-height:1.7;">
-          <div>Kategori: <strong id="det-kategori"></strong> | Trial: <strong id="det-jenis"></strong></div>
+          <div>Divisi: <strong id="det-divisi"></strong> | Trial: <strong id="det-jenis"></strong></div>
           <div>Status: <strong id="det-status"></strong> | Posisi: <strong id="det-posisi"></strong></div>
           <div>PIC Utama: <strong id="det-pic"></strong> | PIC Tahapan: <strong id="det-pic-aktual"></strong></div>
           <div>Tgl Request: <strong id="det-tglreq"></strong> | Target Final: <strong id="det-target"></strong></div>
           <div>Target Tahap Aktif: <strong id="det-target-tahap"></strong></div>
+          <div id="det-link-box" class="hidden" style="margin-top:4px;"></div>
+          <div id="det-ts-box" class="hidden" style="margin-top:6px; padding:6px 8px; background:#fffbeb; border-left:3px solid #d97706; border-radius:4px;"></div>
           <div id="det-final-eval-box" class="hidden" style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1; color:#065f46;"></div>
           <div id="det-sla-badges" style="margin-top:4px;"></div>
         </div>
@@ -1024,18 +1164,29 @@
 
       <div class="row-2">
         <div class="form-group">
+          <label>Divisi *</label>
+          <select id="edit-divisi" onchange="onEditDivisiChange()">
+            <option value="NPD">New Product Development (NPD)</option>
+            <option value="TS">Technical Service (TS)</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>No. Referensi / SK Awal</label>
           <input type="text" id="edit-noref" placeholder="Nomor referensi awal...">
         </div>
+      </div>
+
+      <div class="row-2">
         <div class="form-group">
           <label>No. Dokumen / SK Hasil</label>
           <input type="text" id="edit-nosk-hasil" placeholder="Nomor dokumen hasil...">
         </div>
+        <div class="form-group">
+          <label>Hasil Evaluasi Akhir</label>
+          <select id="edit-hasil-eval"></select>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Hasil Evaluasi Akhir</label>
-        <select id="edit-hasil-eval"></select>
-      </div>
+
       <div class="form-group">
         <label>Judul Project *</label>
         <input type="text" id="edit-judul">
@@ -1044,10 +1195,55 @@
         <label>Keterangan Detail *</label>
         <textarea id="edit-detail"></textarea>
       </div>
+
+      <!-- EDIT BOX NPD -->
+      <div id="edit-npd-box" class="div-box div-box-npd">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Link Parameter / Standar Baru yang Diciptakan (Opsional)</label>
+          <input type="url" id="edit-npd-link" placeholder="https://...">
+        </div>
+      </div>
+
+      <!-- EDIT BOX TS -->
+      <div id="edit-ts-box" class="div-box div-box-ts hidden">
+        <div class="row-2">
+          <div class="form-group">
+            <label>Dept. / Bagian *</label>
+            <select id="edit-ts-dept"></select>
+          </div>
+          <div class="form-group">
+            <label>Jenis Mesin *</label>
+            <input type="text" id="edit-ts-mesin">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Nomor Mesin *</label>
+            <input type="text" id="edit-ts-nomesin">
+          </div>
+          <div class="form-group">
+            <label>Jenis Ketidaksesuaian *</label>
+            <input type="text" id="edit-ts-defect">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Referensi Standar / Ketentuan NPD</label>
+          <input type="text" id="edit-ts-refstd">
+        </div>
+        <div class="form-group">
+          <label>Tindakan Korektif &amp; Pencegahan (CAPA)</label>
+          <textarea id="edit-ts-capa"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Link Hasil Pemantauan TS (Opsional)</label>
+          <input type="url" id="edit-ts-link" placeholder="https://...">
+        </div>
+      </div>
+
       <div class="row-2">
         <div class="form-group">
-          <label>Kategori</label>
-          <select id="edit-kategori"></select>
+          <label>Status Terkini</label>
+          <select id="edit-status"></select>
         </div>
         <div class="form-group">
           <label>Jenis Trial</label>
@@ -1056,8 +1252,8 @@
       </div>
       <div class="row-2">
         <div class="form-group">
-          <label>Status Terkini</label>
-          <select id="edit-status"></select>
+          <label>Request By</label>
+          <select id="edit-reqby"></select>
         </div>
         <div class="form-group">
           <label>Prioritas</label>
@@ -1066,33 +1262,27 @@
       </div>
       <div class="row-2">
         <div class="form-group">
-          <label>Request By</label>
-          <select id="edit-reqby"></select>
-        </div>
-        <div class="form-group">
           <label>PIC Utama</label>
           <select id="edit-pic"></select>
         </div>
-      </div>
-      <div class="row-2">
         <div class="form-group">
           <label>Tanggal Request</label>
           <input type="date" id="edit-tglreq">
         </div>
-        <div class="form-group">
-          <label>Target Selesai Final</label>
-          <input type="date" id="edit-target">
-        </div>
+      </div>
+      <div class="form-group">
+        <label>Target Selesai Final</label>
+        <input type="date" id="edit-target">
       </div>
 
       <button class="btn btn-primary" id="btn-save-edit" onclick="submitEditProject()">Simpan Perubahan</button>
     </div>
   </div>
 
-
   <!-- Modular Application Scripts (Sequential Load Order) -->
   <script src="./js/config.js"></script>
   <script src="./js/auth.js"></script>
+  <script src="./js/reports.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>
