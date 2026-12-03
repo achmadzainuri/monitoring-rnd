@@ -1,5 +1,5 @@
 // =========================================================================
-// MAIN APPLICATION CONTROLLER, MONITORING, TIMELINE & REPORTS (v8.1)
+// MAIN APPLICATION CONTROLLER, MONITORING, TIMELINE & REPORTS (v8.0)
 // =========================================================================
 // =========================================================================
 // STATE & HELPER FUNCTIONS (BASIS 6 HARI KERJA: SENIN - SABTU)
@@ -13,47 +13,9 @@ let CHARTS = {};
 
 let EDITING_USER_ID = null;
 let EDITING_REF_OBJ = null;
-let MON_FILTERS = { divisi: 'ALL', pics: [], statuses: [], bagians: [], kategoris: [], onlyKendala: false };
-let PROJ_DIVISI_FILTER = 'ALL';
+let MON_FILTERS = { pics: [], statuses: [], bagians: [], kategoris: [], onlyKendala: false };
 let PROJ_QUICK_FILTER = '';
 let RADAR_CACHE = { late: [], soon: [], noTarget: [] };
-
-
-function getProjectDivisi(p) {
-  const raw = String(p?.divisi_kategori || '').trim().toUpperCase();
-  if (raw === 'TS' || raw === 'TECHNICAL SERVICE') return 'TS';
-  if (raw === 'NPD') return 'NPD';
-  const kat = String(p?.kategori || '').toUpperCase();
-  const kode = String(p?.kode || '').toUpperCase();
-  if (kat.startsWith('TS') || kat.includes('TECHNICAL') || kode.startsWith('TS-')) return 'TS';
-  return 'NPD';
-}
-
-function setMonDivisiFilter(divVal) {
-  MON_FILTERS.divisi = divVal;
-  ['ALL', 'NPD', 'TS'].forEach(k => {
-    const el = document.getElementById('mon-div-' + k);
-    if (el) el.classList.toggle('active', k === divVal);
-  });
-  updateFilterChipHighlights();
-  renderMonitoringDashboard();
-}
-
-function setProjDivisiFilter(divVal) {
-  PROJ_DIVISI_FILTER = divVal;
-  ['ALL', 'NPD', 'TS'].forEach(k => {
-    const el = document.getElementById('proj-div-' + k);
-    if (el) el.classList.toggle('active', k === divVal);
-  });
-  renderProjectList();
-}
-
-function toggleTsFieldsInModal(prefix) {
-  const divEl = document.getElementById(prefix + '-divisi');
-  const boxEl = document.getElementById(prefix + '-ts-box');
-  if (!divEl || !boxEl) return;
-  boxEl.classList.toggle('hidden', divEl.value !== 'TS');
-}
 
 function toIsoDate(rawStr) {
   const s = String(rawStr || '').trim();
@@ -739,17 +701,12 @@ function setPicFilterMode(mode) {
 
 function resetMonitoringFilters() {
   MON_FILTERS = {
-    divisi: 'ALL',
     pics: CURRENT_USER.role === 'ADMIN' ? [] : [CURRENT_USER.pic],
     statuses: [],
     bagians: [],
     kategoris: [],
     onlyKendala: false
   };
-  ['ALL', 'NPD', 'TS'].forEach(k => {
-    const el = document.getElementById('mon-div-' + k);
-    if (el) el.classList.toggle('active', k === 'ALL');
-  });
   buildMonitoringFilterCheckboxes();
   renderMonitoringDashboard();
 }
@@ -768,9 +725,6 @@ function renderActiveFilterPills() {
   const bar = document.getElementById('active-filter-pills');
   if (!bar) return;
   const pills = [];
-  if (MON_FILTERS.divisi && MON_FILTERS.divisi !== 'ALL') {
-    pills.push(`<span class="active-pill" onclick="setMonDivisiFilter('ALL')">🏷️ Divisi: ${MON_FILTERS.divisi} ✕</span>`);
-  }
   MON_FILTERS.pics.forEach(v => pills.push(`<span class="active-pill" onclick="removeSingleMonFilter('pics', '${v.replace(/'/g, "\'")}')">👤 ${v} ✕</span>`));
   MON_FILTERS.statuses.forEach(v => pills.push(`<span class="active-pill" onclick="removeSingleMonFilter('statuses', '${v.replace(/'/g, "\'")}')">📌 ${v} ✕</span>`));
   MON_FILTERS.bagians.forEach(v => pills.push(`<span class="active-pill" onclick="removeSingleMonFilter('bagians', '${v.replace(/'/g, "\'")}')">🏭 ${v} ✕</span>`));
@@ -812,13 +766,12 @@ function openDashboardKpiDrilldown(type) {
 
 function getFilteredMonitoringProjects() {
   return APP_DATA.projects.filter(p => {
-    const passDiv = !MON_FILTERS.divisi || MON_FILTERS.divisi === 'ALL' || getProjectDivisi(p) === MON_FILTERS.divisi;
     const passPic = MON_FILTERS.pics.length === 0 || MON_FILTERS.pics.includes(p.pic_utama) || MON_FILTERS.pics.includes(p.pic_aktual);
     const passStat = MON_FILTERS.statuses.length === 0 || MON_FILTERS.statuses.includes(p.status_terkini);
     const passBag = MON_FILTERS.bagians.length === 0 || MON_FILTERS.bagians.includes(p.posisi_terakhir);
     const passKat = MON_FILTERS.kategoris.length === 0 || MON_FILTERS.kategoris.includes(p.kategori);
     const passKendala = !MON_FILTERS.onlyKendala || Boolean(String(p.kendala_terakhir || '').trim());
-    return passDiv && passPic && passStat && passBag && passKat && passKendala;
+    return passPic && passStat && passBag && passKat && passKendala;
   });
 }
 
@@ -1073,28 +1026,6 @@ function setReportPeriod(mode, triggerRender = true) {
 }
 
 let LAST_REPORT_SUMMARY = {};
-let LAST_PIC_REPORT_ROWS = [];
-let PIC_DRILLDOWN_MAP = {};
-function openPicMatrixDrilldown(picName) {
-  const list = PIC_DRILLDOWN_MAP[picName] || [];
-  openDrilldownModal(`👤 Rincian Project PIC: ${picName}`, `${list.length} project terdaftar pada filter evaluasi`, list);
-}
-function exportPicReportCsv() {
-  if (!LAST_PIC_REPORT_ROWS.length) return showNotif(false, 'Data Kosong', 'Tidak ada data PIC untuk diekspor.');
-  const headers = ['Nama PIC', 'NPD', 'TS', 'Total Project', 'To-Do', 'On Progress', 'Hold', 'Done', 'Overdue', '% Selesai'];
-  const rows = LAST_PIC_REPORT_ROWS.map(r => {
-    const pct = r.total > 0 ? Math.round((r.done / r.total) * 100) : 0;
-    return [r.picName, r.npd, r.ts, r.total, r.todo, r.prog, r.hold, r.done, r.overdue, pct + '%'].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
-  });
-  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Laporan_Kinerja_PIC_${new Date().toISOString().split('T')[0]}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 let EVAL_CACHE = { projsIn: [], projsDone: [], onTimeList: [], lateDoneList: [], byDecision: {}, byBagian: {} };
 
 function openEvalDrilldown(mode, keyVal = '') {
@@ -1120,12 +1051,10 @@ function openEvalDrilldown(mode, keyVal = '') {
 function renderEvaluationReport() {
   const startIso = document.getElementById('rep-start').value || '2020-01-01';
   const endIso = document.getElementById('rep-end').value || formatDateIso(new Date());
-  const fDiv = document.getElementById('rep-filter-divisi')?.value || '';
   const fKat = document.getElementById('rep-filter-kat')?.value || '';
   const fPic = document.getElementById('rep-filter-pic')?.value || '';
 
   const baseScope = APP_DATA.projects.filter(p => {
-    if (fDiv && getProjectDivisi(p) !== fDiv) return false;
     if (fKat && p.kategori !== fKat) return false;
     if (fPic && p.pic_utama !== fPic && p.pic_aktual !== fPic) return false;
     return true;
@@ -1268,73 +1197,6 @@ function renderEvaluationReport() {
     (clickedDec) => openEvalDrilldown('DECISION', clickedDec)
   );
 
-
-  // --- REKAP KINERJA & STATUS PROGRESS PER PIC ---
-  const picRoleMode = document.getElementById('rep-pic-role-mode')?.value || 'UTAMA';
-  const picMap = {};
-  (APP_DATA.references.pic || []).forEach(name => {
-    picMap[name] = { picName: name, npd: 0, ts: 0, total: 0, todo: 0, prog: 0, hold: 0, done: 0, overdue: 0, list: [] };
-  });
-
-  baseScope.forEach(p => {
-    const person = picRoleMode === 'AKTUAL' ? (p.pic_aktual || p.pic_utama) : p.pic_utama;
-    if (!person) return;
-    if (!picMap[person]) {
-      picMap[person] = { picName: person, npd: 0, ts: 0, total: 0, todo: 0, prog: 0, hold: 0, done: 0, overdue: 0, list: [] };
-    }
-    const row = picMap[person];
-    const dCode = getProjectDivisi(p);
-    if (dCode === 'TS') row.ts++; else row.npd++;
-    row.total++;
-    row.list.push(p);
-
-    const st = String(p.status_terkini || 'To - Do').toLowerCase();
-    const sla = evaluateProjectSLA(p);
-    if (st === 'done' || st === 'approve') {
-      row.done++;
-    } else if (st === 'on hold') {
-      row.hold++;
-    } else if (st === 'on progress' || st === 'stage done' || st === 'review' || st === 'awaiting decision') {
-      row.prog++;
-    } else {
-      row.todo++;
-    }
-    if (sla.isFinalLate || sla.isStageLate || st === 'delayed') {
-      row.overdue++;
-    }
-  });
-
-  const picRows = Object.values(picMap).filter(r => r.total > 0 || !fPic);
-  LAST_PIC_REPORT_ROWS = picRows;
-  PIC_DRILLDOWN_MAP = {};
-  picRows.forEach(r => { PIC_DRILLDOWN_MAP[r.picName] = r.list; });
-
-  const picTbody = document.getElementById('rep-pic-matrix-body');
-  if (picTbody) {
-    picTbody.innerHTML = picRows.length === 0
-      ? '<tr><td colspan="10" style="text-align:center; color:var(--muted);">Belum ada data project untuk PIC ini.</td></tr>'
-      : picRows.map(r => {
-          const pct = r.total > 0 ? Math.round((r.done / r.total) * 100) : 0;
-          return `
-            <tr class="rep-row-clickable" onclick="openPicMatrixDrilldown('${r.picName.replace(/'/g, "\'")}')">
-              <td><strong>${r.picName}</strong></td>
-              <td style="text-align:center;">${r.npd}</td>
-              <td style="text-align:center;">${r.ts}</td>
-              <td style="text-align:center;"><strong>${r.total}</strong></td>
-              <td style="text-align:center;"><span class="badge st-todo">${r.todo}</span></td>
-              <td style="text-align:center;"><span class="badge st-prog">${r.prog}</span></td>
-              <td style="text-align:center;"><span class="badge st-hold">${r.hold}</span></td>
-              <td style="text-align:center;"><span class="badge st-done">${r.done}</span></td>
-              <td style="text-align:center;">${r.overdue > 0 ? `<span class="badge st-delay">${r.overdue}</span>` : '0'}</td>
-              <td>
-                <div class="pic-prog-track"><div class="pic-prog-fill" style="width:${pct}%;"></div></div>
-                <div style="font-size:10px; color:var(--muted); font-weight:700;">${pct}% Selesai</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-  }
-
   LAST_REPORT_SUMMARY = { startIso, endIso, inCount: projsIn.length, doneCount: projsDone.length, skCount, avgLead, onTimePct, kendalaCount: kendalaProjs.length };
 }
 
@@ -1381,19 +1243,10 @@ function renderProjectCardHtml(p) {
   const isLate = sla.isFinalLate || sla.isStageLate;
   const theme = getStatusTheme(p.status_terkini, isLate);
 
-  const divCode = getProjectDivisi(p);
-  const divBadge = divCode === 'TS'
-    ? `<span class="div-badge-ts">🔧 TS</span>`
-    : `<span class="div-badge-npd">🧪 NPD</span>`;
-  const tsSubLine = (divCode === 'TS' && (p.ts_area_mesin || p.ts_jenis_defect))
-    ? `<div style="font-size:11px; color:#0369a1; margin-bottom:4px;">Area: <strong>${p.ts_area_mesin || '-'}</strong> • Defect: <strong>${p.ts_jenis_defect || '-'}</strong></div>`
-    : '';
-
   return `
     <div class="item-card clickable ${theme.cardClass}" onclick="openProjectDetail(${p.id})">
       <div class="item-header">
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-          ${divBadge}
           <strong style="color:var(--accent); font-size:13px;">${p.kode || '(TANPA KODE)'}</strong>
           ${p.no_referensi ? `<span class="ref-tag">📄 ${p.no_referensi}</span>` : ''}
           ${p.parent_kode ? `<span class="ref-tag">🔄 Ulang dari ${p.parent_kode}</span>` : ''}
@@ -1402,7 +1255,6 @@ function renderProjectCardHtml(p) {
       </div>
       <div style="font-size:13px; font-weight:700; margin-bottom:3px;">${p.judul || p.detail}</div>
       <div style="font-size:11px; color:var(--muted); margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.detail}</div>
-      ${tsSubLine}
       ${p.hasil_evaluasi ? `<div><span class="sk-chip">🏆 ${p.hasil_evaluasi}${p.no_sk_hasil ? ` • ${p.no_sk_hasil}` : ''}</span></div>` : ''}
       ${sla.badgesHtml ? `<div style="margin-bottom:5px;">${sla.badgesHtml}</div>` : ''}
       ${p.kendala_terakhir ? `<div style="font-size:11px; color:var(--danger); margin-bottom:4px;">⚠️ Kendala: ${p.kendala_terakhir}</div>` : ''}
@@ -1591,15 +1443,12 @@ function renderProjectList() {
   const fPos = document.getElementById('proj-filter-posisi').value;
 
   const filtered = APP_DATA.projects.filter(p => {
-    const matchDiv = PROJ_DIVISI_FILTER === 'ALL' || getProjectDivisi(p) === PROJ_DIVISI_FILTER;
     const matchText = !q ||
       p.kode.toLowerCase().includes(q) ||
       (p.no_referensi || '').toLowerCase().includes(q) ||
       (p.no_sk_hasil || '').toLowerCase().includes(q) ||
       (p.judul || '').toLowerCase().includes(q) ||
-      (p.detail || '').toLowerCase().includes(q) ||
-      (p.ts_area_mesin || '').toLowerCase().includes(q) ||
-      (p.ts_jenis_defect || '').toLowerCase().includes(q);
+      (p.detail || '').toLowerCase().includes(q);
     const matchStat = !fStat || p.status_terkini === fStat;
     const matchPos = !fPos || p.posisi_terakhir === fPos;
 
@@ -1611,7 +1460,7 @@ function renderProjectList() {
       matchQuick = Boolean(String(p.kendala_terakhir || '').trim());
     }
 
-    return matchDiv && matchText && matchStat && matchPos && matchQuick;
+    return matchText && matchStat && matchPos && matchQuick;
   });
 
   const container = document.getElementById('project-list-container');
@@ -1659,22 +1508,6 @@ function openProjectDetail(projId) {
   const isAllowed = canManageProject(p);
 
   document.getElementById('det-header-code').textContent = p.kode;
-  const detDiv = getProjectDivisi(p);
-  document.getElementById('det-divisi-badge').innerHTML = detDiv === 'TS'
-    ? '<span class="div-badge-ts">🔧 Technical Service</span>'
-    : '<span class="div-badge-npd">🧪 NPD</span>';
-  const detTsBox = document.getElementById('det-ts-box');
-  if (detDiv === 'TS' && (p.ts_area_mesin || p.ts_jenis_defect || p.ts_ref_standar_npd || p.ts_capa)) {
-    detTsBox.classList.remove('hidden');
-    detTsBox.innerHTML = `
-      <div style="font-weight:800; color:#0369a1; margin-bottom:4px;">🔧 Data Investigasi Technical Service</div>
-      <div>Area / Mesin: <strong>${p.ts_area_mesin || '-'}</strong> | Jenis Defect: <strong>${p.ts_jenis_defect || '-'}</strong></div>
-      <div>Ref. Standar NPD: <strong>${p.ts_ref_standar_npd || '-'}</strong></div>
-      <div>CAPA: <strong>${p.ts_capa || '-'}</strong></div>
-    `;
-  } else {
-    detTsBox.classList.add('hidden');
-  }
   const tags = [];
   if (p.no_referensi) tags.push(`<span class="ref-tag">📄 Ref: ${p.no_referensi}</span>`);
   if (p.parent_kode) tags.push(`<span class="ref-tag">🔄 Ulang dari: ${p.parent_kode}</span>`);
@@ -1766,10 +1599,6 @@ function quickInputLogFromDetail() {
 
 function openNewProjectModal() {
   document.getElementById('new-proj-modal-title').textContent = '📁 Tambah Project Baru';
-  const defDiv = PROJ_DIVISI_FILTER === 'TS' ? 'TS' : 'NPD';
-  document.getElementById('new-divisi').value = defDiv;
-  toggleTsFieldsInModal('new');
-  ['new-ts-area', 'new-ts-defect', 'new-ts-refnpd', 'new-ts-capa'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('new-parent-kode').value = '';
   document.getElementById('new-parent-banner').style.display = 'none';
   document.getElementById('new-kode').value = '';
@@ -1790,12 +1619,6 @@ function cloneProjectForRetrial() {
   banner.innerHTML = `Menyalin spesifikasi dari project induk: <strong>${p.kode}</strong> (${p.judul})`;
   banner.style.display = 'block';
 
-  document.getElementById('new-divisi').value = getProjectDivisi(p);
-  toggleTsFieldsInModal('new');
-  document.getElementById('new-ts-area').value = p.ts_area_mesin || '';
-  document.getElementById('new-ts-defect').value = p.ts_jenis_defect || '';
-  document.getElementById('new-ts-refnpd').value = p.ts_ref_standar_npd || '';
-  document.getElementById('new-ts-capa').value = p.ts_capa || '';
   document.getElementById('new-kode').value = '';
   document.getElementById('new-kategori').value = p.kategori || '';
   document.getElementById('new-noref').value = p.no_referensi || '';
@@ -1902,12 +1725,6 @@ function openEditProjectModal(focusTarget = false) {
   const p = ACTIVE_DETAIL_PROJECT;
   if (!p) return;
   document.getElementById('edit-modal-title').textContent = `✏️ Edit ${p.kode}`;
-  document.getElementById('edit-divisi').value = getProjectDivisi(p);
-  toggleTsFieldsInModal('edit');
-  document.getElementById('edit-ts-area').value = p.ts_area_mesin || '';
-  document.getElementById('edit-ts-defect').value = p.ts_jenis_defect || '';
-  document.getElementById('edit-ts-refnpd').value = p.ts_ref_standar_npd || '';
-  document.getElementById('edit-ts-capa').value = p.ts_capa || '';
   document.getElementById('edit-noref').value = p.no_referensi || '';
   document.getElementById('edit-nosk-hasil').value = p.no_sk_hasil || '';
   document.getElementById('edit-hasil-eval').value = p.hasil_evaluasi || '';
@@ -1982,29 +1799,14 @@ async function submitEditProject() {
       return;
     }
 
-    const editDivVal = document.getElementById('edit-divisi')?.value || 'NPD';
-    const baseUpdate = {
+    const { error } = await db.from('projects').update({
       no_referensi: newNoRef || null,
       no_sk_hasil: newNoSkHasil || null,
       hasil_evaluasi: newHasilEval || null,
       judul, detail, kategori: newKat, jenis_trial: newJenis,
       status_terkini: newStat, prioritas: newPrio, request_by: newReq,
       pic_utama: newPic, tgl_request: newTglReq, target_selesai: newTarget
-    };
-    const extUpdate = {
-      ...baseUpdate,
-      divisi_kategori: editDivVal,
-      ts_area_mesin: editDivVal === 'TS' ? (document.getElementById('edit-ts-area').value.trim() || null) : null,
-      ts_jenis_defect: editDivVal === 'TS' ? (document.getElementById('edit-ts-defect').value.trim() || null) : null,
-      ts_ref_standar_npd: editDivVal === 'TS' ? (document.getElementById('edit-ts-refnpd').value.trim() || null) : null,
-      ts_capa: editDivVal === 'TS' ? (document.getElementById('edit-ts-capa').value.trim() || null) : null
-    };
-
-    let { error } = await db.from('projects').update(extUpdate).eq('id', p.id);
-    if (error && String(error.message || '').includes('column')) {
-      const retry = await db.from('projects').update(baseUpdate).eq('id', p.id);
-      error = retry.error;
-    }
+    }).eq('id', p.id);
 
     if (error) throw error;
     await db.from('audit_logs').insert(changes);
@@ -2143,18 +1945,15 @@ async function submitNewProject() {
   const parentKode = document.getElementById('new-parent-kode').value.trim();
   if (!judul || !detail) return showNotif(false, 'Data Belum Lengkap', 'Judul Project dan Keterangan Detail wajib diisi.');
 
-  const divisiVal = document.getElementById('new-divisi')?.value || 'NPD';
   let finalKode = document.getElementById('new-kode').value.trim().toUpperCase();
-  if (!finalKode) {
-    finalKode = divisiVal === 'TS' ? generateNextCodeClient('TS') : generateNextCodeClient(kategori);
-  }
+  if (!finalKode) finalKode = generateNextCodeClient(kategori);
 
   const btn = document.getElementById('btn-add-proj');
   btn.disabled = true;
   btn.textContent = 'Menyimpan...';
 
   try {
-    const basePayload = {
+    const { error } = await db.from('projects').insert([{
       kode: finalKode,
       parent_kode: parentKode || null,
       no_referensi: document.getElementById('new-noref').value.trim() || null,
@@ -2168,21 +1967,7 @@ async function submitNewProject() {
       target_selesai: document.getElementById('new-target').value || null,
       prioritas: document.getElementById('new-prioritas').value || null,
       pic_utama: document.getElementById('new-pic').value
-    };
-    const extPayload = {
-      ...basePayload,
-      divisi_kategori: divisiVal,
-      ts_area_mesin: divisiVal === 'TS' ? (document.getElementById('new-ts-area').value.trim() || null) : null,
-      ts_jenis_defect: divisiVal === 'TS' ? (document.getElementById('new-ts-defect').value.trim() || null) : null,
-      ts_ref_standar_npd: divisiVal === 'TS' ? (document.getElementById('new-ts-refnpd').value.trim() || null) : null,
-      ts_capa: divisiVal === 'TS' ? (document.getElementById('new-ts-capa').value.trim() || null) : null
-    };
-
-    let { error } = await db.from('projects').insert([extPayload]);
-    if (error && String(error.message || '').includes('column')) {
-      const retry = await db.from('projects').insert([basePayload]);
-      error = retry.error;
-    }
+    }]);
 
     if (error) {
       showNotif(false, 'Gagal Menyimpan', error.code === '23505' ? `Kode ${finalKode} sudah digunakan.` : error.message);

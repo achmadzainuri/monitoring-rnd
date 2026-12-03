@@ -1,22 +1,20 @@
-// =========================================================================
-// SERVICE WORKER - R&D PROJECT MONITORING PWA (v8.1)
-// =========================================================================
-const CACHE_NAME = 'rnd-monitor-pwa-v8.1';
-const STATIC_ASSETS = [
+const CACHE_NAME = 'rnd-monitor-pwa-v8.0';
+const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
   './css/style.css',
   './css/animations.css',
-  './js/config.js',
   './js/auth.js',
-  './js/app.js'
+  './js/app.js',
+  './icons/icon.svg',
+  './icons/icon-180.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
   self.skipWaiting();
 });
@@ -31,16 +29,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = event.request.url;
-  if (url.includes('supabase.co') || event.request.method !== 'GET') {
+  if (event.request.url.includes('supabase.co') || event.request.url.includes('config.js')) {
     return;
   }
-
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const resClone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return res;
       })
       .catch(() => caches.match(event.request))
