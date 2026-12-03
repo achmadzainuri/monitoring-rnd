@@ -1,14 +1,17 @@
-// =========================================================================
-// PUSAT KONFIGURASI APLIKASI R&D PROJECT MONITORING
-// =========================================================================
-window.APP_CONFIG = {
-  // 1. Koneksi Database Supabase
-  SUPABASE_URL: 'https://fqzgwubtpraiggiunjtl.supabase.co',
-  SUPABASE_KEY: 'sb_publishable_WoFdPlP5SadZMyenRB874w_R-Uo0yeX',
-
-  // 2. Pengaturan Umum & Peringatan Deadline
-  APP_TITLE: 'R&D Project Monitoring',
-  DEADLINE_WARNING_DAYS: 3,      // Peringatan kuning mulai H-3 sebelum jatuh tempo
-  MAX_FEED_ITEMS: 100,           // Batas tampilan kartu log & project per halaman
-  SESSION_STORAGE_KEY: 'rnd_supabase_session_v1'
+// ============================================================================
+// KONFIGURASI SUPABASE & GOOGLE APPS SCRIPT (SESUAIKAN DENGAN MILIK ANDA)
+// ============================================================================
+const APP_CONFIG = {
+    APP_VERSION: 'v8.0',
+    SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co',
+    SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+    GAS_SYNC_URL: 'https://script.google.com/macros/s/YOUR_DEPLOYED_GAS_ID/exec',
+    CATEGORIES: [
+        'Spinning (Ring / MVS / Compact)',
+        'Warping & Sizing',
+        'Weaving (Air Jet Loom)',
+        'Dyeing & Finishing',
+        'Fabric Development / Lab',
+        'Quality & Defect Investigation'
+    ]
 };
