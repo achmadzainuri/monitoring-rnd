@@ -5,6 +5,7 @@ const ASSETS = [
   './manifest.json',
   './css/style.css',
   './css/animations.css',
+  './css/v8_1_addon.css',
   './js/config.js',
   './js/auth.js',
   './js/reports.js',
