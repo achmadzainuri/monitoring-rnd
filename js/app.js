@@ -186,7 +186,8 @@ const appModule = (() => {
         const csvContent = [
             headers.join(','),
             ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
-        ].join('\n');
+        ].join('
+');
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');

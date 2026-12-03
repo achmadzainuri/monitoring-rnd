@@ -31,6 +31,7 @@ const authModule = (() => {
         location.reload();
     }
 
+    // Fitur 1: Tombol Mata (Show/Hide Password)
     function initPasswordToggles() {
         document.querySelectorAll('.toggle-password-btn').forEach(btn => {
             btn.addEventListener('click', () => {

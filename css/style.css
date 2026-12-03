@@ -30,8 +30,6 @@ body { background: #f1f5f9; color: var(--text-main); min-height: 100vh; }
     justify-content: center;
     padding: 1.5rem;
     background: var(--bg-gradient);
-    position: relative;
-    overflow: hidden;
 }
 
 .glass-card {
@@ -243,9 +241,11 @@ th { background: var(--surface-muted); font-weight: 700; color: var(--text-muted
     .form-grid-2 { grid-template-columns: 1fr; }
 }
 
+
 /* ============================================================================
    TAMBAHAN v8.1 (ANIMASI LOGIN, LINK PILL, BOX NPD, & CETAK PDF)
    ============================================================================ */
+.login-wrapper { position: relative; overflow: hidden; }
 .bg-orb {
     position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.45; pointer-events: none;
     animation: orbFloat 11s ease-in-out infinite alternate;

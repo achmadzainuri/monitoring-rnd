@@ -36,15 +36,18 @@ const dbClient = (() => {
     }
 
     return {
+        // Users
         getUsers: () => request('users?select=*&order=full_name.asc'),
         getUserByUsername: (username) => request(`users?username=eq.${encodeURIComponent(username)}&is_active=eq.true&select=*`),
         createUser: (data) => request('users', 'POST', data),
         updateUser: (id, data) => request(`users?id=eq.${id}`, 'PATCH', data),
 
+        // Master Dept / Bagian (Untuk Divisi TS)
         getMasterDepts: () => request('master_dept?select=*&order=urutan.asc,nama_dept.asc'),
         createMasterDept: (data) => request('master_dept', 'POST', data),
         updateMasterDept: (id, data) => request(`master_dept?id=eq.${id}`, 'PATCH', data),
 
+        // Projects
         getProjects: () => request('projects?select=*&order=created_at.desc'),
         createProject: async (data) => {
             const res = await request('projects', 'POST', data);
@@ -62,6 +65,7 @@ const dbClient = (() => {
             await syncToGoogleSheet({ action: 'DELETE_PROJECT', id });
         },
 
+        // Logs
         getLogs: () => request('project_logs?select=*&order=log_date.desc,created_at.desc'),
         getLogsByProject: (projectId) => request(`project_logs?project_id=eq.${projectId}&select=*&order=log_date.desc,created_at.desc`),
         createLog: async (data) => {
